@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اطلاعات</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0b0e14;color:#e6e9f0;font-family:Tahoma,Arial,sans-serif;min-height:100vh;padding:28px 16px 48px}
+  h1{text-align:center;font-size:30px;font-weight:bold;margin-bottom:26px;color:#fff}
+  .wrap{max-width:760px;margin:0 auto;background:#131824;border:1px solid #232b3d;border-radius:16px;overflow:hidden}
+  .row{display:flex;justify-content:space-between;gap:18px;padding:14px 20px;border-bottom:1px solid #1e2536;align-items:flex-start}
+  .row:last-child{border-bottom:none}
+  .k{color:#8b96b0;font-size:14px;white-space:nowrap;padding-top:2px}
+  .v{font-size:15px;text-align:left;direction:ltr;word-break:break-word;line-height:1.6}
+  .v.fa{direction:rtl;text-align:right}
+  @media(max-width:560px){.row{flex-direction:column;gap:4px}.v{text-align:right;direction:rtl}.v.ltr{direction:ltr;text-align:right}}
+</style>
+</head>
+<body>
+<h1>اطلاعات</h1>
+<div class="wrap" id="list"></div>
+<script>
+(function(){
+  var list=document.getElementById('list');
+  function add(k,v,fa){
+    if(v===undefined||v===null||v===''||v==='undefined')return;
+    var r=document.createElement('div');r.className='row';
+    var a=document.createElement('div');a.className='k';a.textContent=k;
+    var b=document.createElement('div');b.className='v'+(fa?' fa':' ltr');b.textContent=v;
+    r.appendChild(a);r.appendChild(b);list.appendChild(r);
+  }
+  var ua=navigator.userAgent||'';
+  var uad=navigator.userAgentData;
+
+  function osName(){
+    var p=(uad&&uad.platform)||navigator.platform||'';
+    if(/Win/i.test(p)||/Windows/i.test(ua))return 'Windows';
+    if(/Mac/i.test(p)||/Macintosh/i.test(ua))return 'macOS';
+    if(/Android/i.test(ua))return 'Android';
+    if(/iPhone|iPad|iPod/i.test(ua))return 'iOS';
+    if(/Linux/i.test(p)||/Linux/i.test(ua))return 'Linux';
+    return p;
+  }
+  function browserName(){
+    var m;
+    if(m=ua.match(/Edg\/([\d.]+)/))return 'Edge '+m[1];
+    if(m=ua.match(/OPR\/([\d.]+)/))return 'Opera '+m[1];
+    if(m=ua.match(/Firefox\/([\d.]+)/))return 'Firefox '+m[1];
+    if(m=ua.match(/Chrome\/([\d.]+)/))return 'Chrome '+m[1];
+    if(m=ua.match(/Version\/([\d.]+).*Safari/))return 'Safari '+m[1];
+    return '';
+  }
+  function gpu(){
+    try{
+      var c=document.createElement('canvas');
+      var gl=c.getContext('webgl2')||c.getContext('webgl')||c.getContext('experimental-webgl');
+      if(!gl)return '';
+      var ext=gl.getExtension('WEBGL_debug_renderer_info');
+      if(ext)return gl.getParameter(ext.UNMASKED_RENDERER_WEBGL);
+      return gl.getParameter(gl.RENDERER);
+    }catch(e){return '';}
+  }
+  function gpuVendor(){
+    try{
+      var c=document.createElement('canvas');
+      var gl=c.getContext('webgl2')||c.getContext('webgl');
+      if(!gl)return '';
+      var ext=gl.getExtension('WEBGL_debug_renderer_info');
+      if(ext)return gl.getParameter(ext.UNMASKED_VENDOR_WEBGL);
+      return gl.getParameter(gl.VENDOR);
+    }catch(e){return '';}
+  }
+
+  add('سیستم‌عامل',osName());
+  add('پلتفرم',(uad&&uad.platform)||navigator.platform);
+  add('مرورگر',browserName());
+  if(navigator.hardwareConcurrency)add('هسته‌های پردازنده',navigator.hardwareConcurrency,true);
+  if(navigator.deviceMemory)add('رم (تقریبی)',navigator.deviceMemory+' GB');
+  add('کارت گرافیک',gpu());
+  add('سازنده گرافیک',gpuVendor());
+  add('رزولوشن صفحه',screen.width+' × '+screen.height);
+  add('رزولوشن قابل استفاده',screen.availWidth+' × '+screen.availHeight);
+  add('پنجره مرورگر',window.innerWidth+' × '+window.innerHeight);
+  if(window.devicePixelRatio)add('تراکم پیکسل',window.devicePixelRatio,true);
+  if(screen.colorDepth)add('عمق رنگ',screen.colorDepth+' bit');
+  add('لمسی',('ontouchstart' in window||navigator.maxTouchPoints>0)?'دارد ('+navigator.maxTouchPoints+' نقطه)':'ندارد',true);
+  var conn=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+  if(conn){
+    if(conn.effectiveType)add('نوع شبکه',conn.effectiveType.toUpperCase());
+    if(conn.downlink)add('سرعت شبکه (تقریبی)',conn.downlink+' Mbps');
+    if(conn.rtt!==undefined)add('تأخیر شبکه',conn.rtt+' ms');
+  }
+  add('آنلاین',navigator.onLine?'بله':'نه',true);
+  add('زبان',navigator.language);
+  try{add('منطقه زمانی',Intl.DateTimeFormat().resolvedOptions().timeZone);}catch(e){}
+  add('User Agent',ua);
+
+  if(uad&&uad.getHighEntropyValues){
+    uad.getHighEntropyValues(['model','platformVersion','architecture','bitness','fullVersionList']).then(function(v){
+      var rows=[];
+      // Insert model/architecture right after platform if available: simplest is append at end of top info by rebuilding is complex; append rows.
+      if(v.model)add('مدل دستگاه',v.model);
+      if(v.platformVersion)add('نسخه سیستم‌عامل',v.platformVersion);
+      if(v.architecture)add('معماری پردازنده',v.architecture+(v.bitness?' ('+v.bitness+'-bit)':''));
+    }).catch(function(){});
+  }
+  if(navigator.getBattery){
+    navigator.getBattery().then(function(b){
+      add('باتری',Math.round(b.level*100)+'%'+(b.charging?' — در حال شارژ':''),true);
+    }).catch(function(){});
+  }
+  // Refresh rate estimate
+  (function(){
+    var frames=0,start=null;
+    function step(t){
+      if(start===null)start=t;
+      frames++;
+      if(t-start<1000){requestAnimationFrame(step);}
+      else{
+        var hz=Math.round(frames*1000/(t-start));
+        if(hz>10&&hz<500)add('نرخ تازه‌سازی صفحه (تقریبی)',hz+' Hz');
+      }
+    }
+    requestAnimationFrame(step);
+  })();
+})();
+</script>
+</body>
+</html>
